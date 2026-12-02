@@ -21,6 +21,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -42,20 +43,21 @@ export type Database = {
           customer_email: string | null
           customer_name: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           notes: string | null
           payment_status: string
           phone: string
           status: string
           total: number
         }
+        ComputedFields: never
         Insert: {
           address: string
           created_at?: string
           customer_email?: string | null
           customer_name: string
           id?: string
-          items: Json
+          items: NonNullable<Json>
           notes?: string | null
           payment_status?: string
           phone: string
@@ -68,7 +70,7 @@ export type Database = {
           customer_email?: string | null
           customer_name?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string | null
           payment_status?: string
           phone?: string
@@ -89,6 +91,7 @@ export type Database = {
           price: number
           vendor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           created_at?: string
@@ -133,6 +136,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value?: string
@@ -149,6 +153,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -177,6 +182,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           company_name: string
@@ -228,7 +234,7 @@ export type Database = {
         }[]
       }
       get_public_settings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           key: string
           value: string
