@@ -1,6 +1,7 @@
 # UTL Store — Task Roadmap
 
 ## Done
+- [x] Professional storefront polish: responsive hero, larger UTL logo in the header, banner and footer; existing favicon confirmed.
 - [x] SEO-only update: UTL titles/descriptions and homepage heading, canonical URL, private-page noindex, crawler rules, homepage sitemap, Organization and WebSite structured data.
 - [x] Storefront (categories, cart, COD checkout, PKR prices)
 - [x] Admin panel (login, Orders/Products/Categories/Settings tabs)

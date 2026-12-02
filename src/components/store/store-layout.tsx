@@ -56,17 +56,19 @@ export function StoreLayout({ cart, children }: { cart: ReturnType<typeof useCar
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
+          <Link to="/" className="flex items-center gap-3" aria-label="UTL Store home">
             {logo ? (
-              <img src={logo} alt="UTL logo" className="h-9 w-9 rounded-full object-contain" />
+              <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-card">
+                <img src={logo} alt="UTL logo" className="h-full w-full scale-150 object-contain" />
+              </span>
             ) : (
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground">UTL</span>
+              <span className="grid h-11 w-11 place-items-center rounded-lg bg-primary font-display text-sm font-bold text-primary-foreground">UTL</span>
             )}
-            <span className="font-display text-xl font-semibold">UTL Store</span>
-          </div>
-          <button onClick={() => { setOpen(true); setStep("cart"); }} className="relative rounded-full bg-primary p-2.5 text-primary-foreground" aria-label="Cart">
+            <span className="font-display text-xl font-semibold sm:text-2xl">UTL Store</span>
+          </Link>
+          <button onClick={() => { setOpen(true); setStep("cart"); }} className="relative grid h-11 w-11 place-items-center rounded-lg bg-primary text-primary-foreground" aria-label="Cart">
             <ShoppingBag className="h-5 w-5" />
             {count > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-accent-foreground">{count}</span>}
           </button>
@@ -74,8 +76,23 @@ export function StoreLayout({ cart, children }: { cart: ReturnType<typeof useCar
       </header>
 
       {children}
-      <footer className="border-t py-6 text-center text-xs text-muted-foreground">
-        © UTL Store · <Link to="/portal" className="underline">Sell on UTL</Link>
+      <footer className="border-t bg-background">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row">
+          <Link to="/" className="flex items-center gap-3" aria-label="UTL Store home">
+            {logo ? (
+              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-card">
+                <img src={logo} alt="UTL logo" className="h-full w-full scale-150 object-contain" />
+              </span>
+            ) : (
+              <span className="grid h-10 w-10 place-items-center rounded-lg bg-primary font-display text-xs font-bold text-primary-foreground">UTL</span>
+            )}
+            <span className="font-display text-lg font-semibold text-foreground">UTL Store</span>
+          </Link>
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <span>© UTL Store</span>
+            <Link to="/portal" className="underline underline-offset-4">Sell on UTL</Link>
+          </div>
+        </div>
       </footer>
 
       {open && (

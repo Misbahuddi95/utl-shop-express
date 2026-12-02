@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { formatPKR, useCart } from "@/lib/store";
+import { formatPKR, useCart, useStoreLogo } from "@/lib/store";
 import { StoreLayout } from "@/components/store/store-layout";
 import { getShareImage } from "@/lib/products.functions";
 import heroVideo from "@/assets/utl-store-hero.mp4.asset.json";
@@ -50,6 +50,7 @@ export const Route = createFileRoute("/")({
 
 function Store() {
   const cart = useCart();
+  const logo = useStoreLogo();
   const [cat, setCat] = useState<string | null>(null);
 
   const { data: cats = [] } = useQuery({
@@ -65,25 +66,32 @@ function Store() {
   return (
     <StoreLayout cart={cart}>
       <section className="bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
-          <p className="text-sm uppercase tracking-widest text-accent">Online Store</p>
-          <h1 className="mt-2 max-w-xl text-4xl font-semibold leading-tight md:text-5xl">Kids Fashion & Everyday Essentials, Delivered Across Pakistan</h1>
-          <p className="mt-3 max-w-md opacity-80">Choose items, add them to your cart, and place your order in a minute.</p>
+        <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 sm:gap-8 sm:py-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:py-14">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent sm:text-sm">Online Store</p>
+            <h1 className="mt-3 max-w-[16ch] text-3xl font-semibold leading-[1.12] sm:text-4xl lg:text-5xl">Kids Fashion & Everyday Essentials, Delivered Across Pakistan</h1>
+            <p className="mt-4 max-w-md text-base leading-7 text-primary-foreground/80 sm:text-lg">Choose items, add them to your cart, and place your order in a minute.</p>
+          </div>
 
-          <div className="mt-8 overflow-hidden rounded-2xl border border-primary-foreground/20">
-            <video src={heroVideo.url} autoPlay muted loop playsInline preload="metadata" aria-label="UTL Online Store products on display" className="block h-auto w-full object-cover" />
+          <div className="overflow-hidden rounded-lg border border-primary-foreground/20">
+            <video src={heroVideo.url} autoPlay muted loop playsInline preload="metadata" aria-label="UTL Online Store products on display" className="block aspect-video w-full object-cover" />
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 pt-8">
-        <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground">
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:pt-8">
+        <div className="relative overflow-hidden rounded-lg bg-primary text-primary-foreground">
           <img src={bannerImg} alt="UTL kids fashion, dupatta and essentials" width={1600} height={640} loading="lazy" className="block h-auto w-full" />
-          <div className="absolute inset-y-0 left-0 flex w-1/2 flex-col justify-center gap-2 p-4 md:p-10">
-            <p className="text-xs uppercase tracking-widest text-accent md:text-sm">New Collection</p>
-            <p className="text-xl font-semibold leading-tight md:text-4xl">Kids Fashion & Dupatta</p>
+          <div className="absolute inset-y-0 left-0 flex w-[62%] flex-col justify-end gap-1 p-3 pb-3 sm:p-4 sm:pb-4 md:w-1/2 md:gap-2 md:p-10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent sm:text-xs md:text-sm">New Collection</p>
+            <p className="max-w-[14ch] text-lg font-semibold leading-tight sm:text-2xl md:text-4xl">Kids Fashion & Dupatta</p>
             <p className="hidden text-sm opacity-80 md:block">Delivery across Pakistan · Cash on delivery</p>
           </div>
+          {logo && (
+            <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center overflow-hidden rounded-md bg-background sm:left-4 sm:top-4 sm:h-11 sm:w-11">
+              <img src={logo} alt="UTL logo" className="h-full w-full scale-150 object-contain" />
+            </span>
+          )}
         </div>
       </div>
 
