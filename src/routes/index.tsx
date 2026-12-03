@@ -2,9 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ArrowDownRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPKR, useCart, useStoreLogo } from "@/lib/store";
 import { StoreLayout } from "@/components/store/store-layout";
+import { Button } from "@/components/ui/button";
 import { getShareImage } from "@/lib/products.functions";
 import heroVideo from "@/assets/utl-store-hero.mp4.asset.json";
 import bannerImg from "@/assets/utl-banner.jpg";
@@ -66,26 +68,34 @@ function Store() {
   return (
     <StoreLayout cart={cart}>
       <section className="bg-primary text-primary-foreground">
-        <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 sm:gap-8 sm:py-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:py-14">
+        <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-7 sm:gap-8 sm:py-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12 lg:py-14">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent sm:text-sm">Online Store</p>
-            <h1 className="mt-3 max-w-[16ch] text-3xl font-semibold leading-[1.12] sm:text-4xl lg:text-5xl">Kids Fashion & Everyday Essentials, Delivered Across Pakistan</h1>
-            <p className="mt-4 max-w-md text-base leading-7 text-primary-foreground/80 sm:text-lg">Choose items, add them to your cart, and place your order in a minute.</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent sm:text-sm">UTL · Online Store</p>
+            <h1 className="mt-3 max-w-[22ch] text-2xl font-semibold leading-[1.14] sm:max-w-[18ch] sm:text-4xl lg:text-5xl">Kids Fashion & Everyday Essentials, Delivered Across Pakistan</h1>
+            <p className="mt-3 max-w-md text-sm leading-6 text-primary-foreground/80 sm:mt-4 sm:text-base sm:leading-7">Clothing, accessories and everyday finds for the whole family.</p>
+            <Button asChild size="lg" className="mt-5 bg-accent text-accent-foreground hover:bg-accent/90">
+              <a href="#products">Shop the collection <ArrowDownRight aria-hidden="true" /></a>
+            </Button>
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-primary-foreground/75 sm:text-sm">
+              <span>Delivery across Pakistan</span>
+              <span className="h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
+              <span>Cash on delivery</span>
+            </div>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-primary-foreground/20">
+          <div className="overflow-hidden rounded-[8px] border border-primary-foreground/20 bg-primary-foreground/10">
             <video src={heroVideo.url} autoPlay muted loop playsInline preload="metadata" aria-label="UTL Online Store products on display" className="block aspect-video w-full object-cover" />
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 pt-6 sm:pt-8">
-        <div className="relative overflow-hidden rounded-lg bg-primary text-primary-foreground">
+      <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-8">
+        <div className="relative overflow-hidden rounded-[8px] bg-primary text-primary-foreground">
           <img src={bannerImg} alt="UTL kids fashion, dupatta and essentials" width={1600} height={640} loading="lazy" className="block h-auto w-full" />
           <div className="absolute inset-y-0 left-0 flex w-[62%] flex-col justify-end gap-1 p-3 pb-3 sm:p-4 sm:pb-4 md:w-1/2 md:gap-2 md:p-10">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent sm:text-xs md:text-sm">New Collection</p>
-            <p className="max-w-[14ch] text-lg font-semibold leading-tight sm:text-2xl md:text-4xl">Kids Fashion & Dupatta</p>
-            <p className="hidden text-sm opacity-80 md:block">Delivery across Pakistan · Cash on delivery</p>
+            <p className="max-w-[14ch] text-base font-semibold leading-tight sm:text-2xl md:text-4xl">Kids Fashion & Dupatta</p>
+            <p className="hidden text-sm text-primary-foreground/80 md:block">Fresh finds · Delivery across Pakistan</p>
           </div>
           {logo && (
             <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center overflow-hidden rounded-md bg-background sm:left-4 sm:top-4 sm:h-11 sm:w-11">
@@ -95,22 +105,32 @@ function Store() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1">
+      <main id="products" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-7 sm:py-8">
+        <div className="mb-4 flex items-end justify-between gap-3 sm:mb-5">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">UTL collection</p>
+            <h2 className="mt-1 font-display text-2xl font-semibold sm:text-3xl">Shop the collection</h2>
+          </div>
+          <p className="pb-1 text-right text-xs text-muted-foreground sm:text-sm">
+            {isLoading ? "Loading products…" : `${shown.length} ${shown.length === 1 ? "item" : "items"}`}
+          </p>
+        </div>
+
+        <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1">
           {[{ id: null, name: "All" }, ...cats].map((c) => (
-            <button key={c.id ?? "all"} onClick={() => setCat(c.id)}
-              className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm ${cat === c.id ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>
+            <Button key={c.id ?? "all"} onClick={() => setCat(c.id)}
+              variant={cat === c.id ? "default" : "outline"} size="sm" className="shrink-0">
               {c.name}
-            </button>
+            </Button>
           ))}
         </div>
 
         {isLoading ? <p className="text-muted-foreground">Loading…</p> : shown.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">No products yet.</p>
+          <p className="rounded-[8px] border border-dashed p-10 text-center text-muted-foreground">No products yet.</p>
         ) : (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {shown.map((p, idx) => (
-              <article key={p.id} className="flex flex-col overflow-hidden rounded-2xl border bg-card">
+              <article key={p.id} className="flex flex-col overflow-hidden rounded-[8px] border bg-card">
                 <Link to="/product/$id" params={{ id: p.id }} className="aspect-square overflow-hidden bg-muted" aria-label={`View ${p.name}`}>
                   {p.image_url && <img src={p.image_url} alt={p.name} width={400} height={400} className="h-full w-full object-cover transition-transform duration-300 hover:scale-110" loading={idx < 4 ? "eager" : "lazy"} />}
                 </Link>
@@ -119,11 +139,11 @@ function Store() {
                   {p.description && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{p.description}</p>}
                   <div className="mt-auto flex items-center justify-between pt-3">
                     <span className="font-bold text-primary">{formatPKR(Number(p.price))}</span>
-                    <button disabled={!p.in_stock}
+                    <Button disabled={!p.in_stock} size="sm"
                       onClick={() => { cart.add({ id: p.id, name: p.name, price: Number(p.price), image_url: p.image_url }); toast.success("Added to cart"); }}
-                      className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground disabled:opacity-40">
+                      className="px-3">
                       {p.in_stock ? "Add" : "Sold out"}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </article>
