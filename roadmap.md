@@ -13,6 +13,7 @@
 - [x] Homepage hero video (generated scenes) added to the storefront and verified playing
 
 ## Open
+- [ ] Premium storefront UI/UX refresh across homepage, product cards, cart/checkout presentation, mobile layout and footer; preserve products, database, admin and current checkout behavior.
 - [ ] Product SEO pages: server-rendered details, crawlable homepage links, product metadata/structured data, dynamic public product sitemap, and cart/checkout verification; do not change admin, portal, or database security.
 - [ ] Company dashboard: own products, own order items and approval status, with ownership checks and signed-in verification.
 - [x] Company portal forgot-password and public secure reset page; tests passed, reset request accepted, invalid links blocked.
