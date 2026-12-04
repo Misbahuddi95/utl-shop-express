@@ -4,6 +4,8 @@ import { ShoppingBag, X, Minus, Plus, CreditCard } from "lucide-react";
 import { createCardCheckout } from "@/lib/shopify";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cartTotal, formatPKR, useCart, useStoreLogo } from "@/lib/store";
 
 export function StoreLayout({ cart, children }: { cart: ReturnType<typeof useCart>; children: ReactNode }) {
@@ -57,8 +59,8 @@ export function StoreLayout({ cart, children }: { cart: ReturnType<typeof useCar
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
-          <Link to="/" className="flex items-center gap-3" aria-label="UTL Store home">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-2.5">
+          <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="UTL Store home">
             {logo ? (
               <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-card">
                 <img src={logo} alt="UTL logo" className="h-full w-full scale-150 object-contain" />
@@ -66,58 +68,61 @@ export function StoreLayout({ cart, children }: { cart: ReturnType<typeof useCar
             ) : (
               <span className="grid h-11 w-11 place-items-center rounded-lg bg-primary font-display text-sm font-bold text-primary-foreground">UTL</span>
             )}
-            <span className="font-display text-xl font-semibold sm:text-2xl">UTL Store</span>
+            <span className="truncate font-display text-xl font-semibold sm:text-2xl">UTL Store</span>
           </Link>
-          <button onClick={() => { setOpen(true); setStep("cart"); }} className="relative grid h-11 w-11 place-items-center rounded-lg bg-primary text-primary-foreground" aria-label="Cart">
+          <Button onClick={() => { setOpen(true); setStep("cart"); }} className="relative h-11 w-11 rounded-[8px] p-0" aria-label={`Cart${count > 0 ? `, ${count} items` : ""}`}>
             <ShoppingBag className="h-5 w-5" />
             {count > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-accent-foreground">{count}</span>}
-          </button>
+          </Button>
         </div>
       </header>
 
       {children}
-      <footer className="border-t bg-background">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row">
-          <Link to="/" className="flex items-center gap-3" aria-label="UTL Store home">
+      <footer className="border-t bg-card/50">
+        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-7 sm:flex-row sm:items-center sm:justify-between sm:py-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="UTL Store home">
             {logo ? (
-              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-card">
+              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[8px] bg-background">
                 <img src={logo} alt="UTL logo" className="h-full w-full scale-150 object-contain" />
               </span>
             ) : (
-              <span className="grid h-10 w-10 place-items-center rounded-lg bg-primary font-display text-xs font-bold text-primary-foreground">UTL</span>
+              <span className="grid h-10 w-10 place-items-center rounded-[8px] bg-primary font-display text-xs font-bold text-primary-foreground">UTL</span>
             )}
-            <span className="font-display text-lg font-semibold text-foreground">UTL Store</span>
-          </Link>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+              <span className="font-display text-lg font-semibold text-foreground">UTL Store</span>
+            </Link>
+            <span className="hidden text-xs text-muted-foreground sm:inline">Style for everyday life</span>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t pt-4 text-xs text-muted-foreground sm:border-0 sm:pt-0">
             <span>© UTL Store</span>
-            <Link to="/portal" className="underline underline-offset-4">Sell on UTL</Link>
+            <Link to="/portal" className="font-medium text-foreground underline-offset-4 hover:underline">Sell on UTL</Link>
           </div>
         </div>
       </footer>
 
       {open && (
         <div className="fixed inset-0 z-30 flex justify-end bg-foreground/40" onClick={() => setOpen(false)}>
-          <div className="flex h-full w-full max-w-md flex-col bg-background" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-labelledby="cart-title" className="flex h-full min-h-0 w-full max-w-md flex-col border-l bg-background" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b p-4">
-              <h2 className="text-xl font-semibold">{step === "checkout" ? "Your details" : step === "done" ? "Thank you!" : "Your cart"}</h2>
-              <button onClick={() => setOpen(false)} aria-label="Close"><X /></button>
+              <h2 id="cart-title" className="font-display text-xl font-semibold">{step === "checkout" ? "Your details" : step === "done" ? "Thank you!" : "Your cart"}</h2>
+              <Button variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Close cart"><X /></Button>
             </div>
             {step === "done" ? (
               <div className="p-6 text-center">
                 <p>Your order has been placed. We will contact you soon to confirm.</p>
-                <button onClick={() => setOpen(false)} className="mt-6 rounded-full bg-primary px-6 py-2 text-primary-foreground">Continue shopping</button>
+                <Button onClick={() => setOpen(false)} className="mt-6 rounded-[8px]">Continue shopping</Button>
               </div>
             ) : step === "checkout" ? (
               <form onSubmit={placeOrder} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
-                <input name="name" required maxLength={200} placeholder="Full name" className="rounded-lg border bg-card px-3 py-2" />
-                <input name="phone" required minLength={5} maxLength={30} placeholder="Phone number" className="rounded-lg border bg-card px-3 py-2" />
-                <input name="email" type="email" required maxLength={255} placeholder="Email (for order updates)" className="rounded-lg border bg-card px-3 py-2" />
-                <textarea name="address" required minLength={3} maxLength={1000} placeholder="Delivery address" rows={3} className="rounded-lg border bg-card px-3 py-2" />
-                <textarea name="notes" maxLength={1000} placeholder="Notes (optional)" rows={2} className="rounded-lg border bg-card px-3 py-2" />
-                <p className="text-sm">Total: <b>{formatPKR(cartTotal(cart.items))}</b> · Cash on delivery</p>
-                <div className="mt-auto flex gap-2">
-                  <button type="button" onClick={() => setStep("cart")} className="flex-1 rounded-full border py-2.5">Back</button>
-                  <button disabled={sending} className="flex-1 rounded-full bg-primary py-2.5 font-semibold text-primary-foreground disabled:opacity-50">{sending ? "Placing…" : "Place order"}</button>
+                <Input name="name" required maxLength={200} placeholder="Full name" autoComplete="name" className="h-11 rounded-[8px] bg-card" />
+                <Input name="phone" required minLength={5} maxLength={30} placeholder="Phone number" autoComplete="tel" className="h-11 rounded-[8px] bg-card" />
+                <Input name="email" type="email" required maxLength={255} placeholder="Email (for order updates)" autoComplete="email" className="h-11 rounded-[8px] bg-card" />
+                <textarea name="address" required minLength={3} maxLength={1000} placeholder="Delivery address" rows={3} autoComplete="street-address" className="w-full rounded-[8px] border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                <textarea name="notes" maxLength={1000} placeholder="Notes (optional)" rows={2} className="w-full rounded-[8px] border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
+                <p className="rounded-[8px] bg-muted p-3 text-sm">Total: <b>{formatPKR(cartTotal(cart.items))}</b> · Cash on delivery</p>
+                <div className="mt-auto grid grid-cols-2 gap-2 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setStep("cart")} className="h-11 rounded-[8px]">Back</Button>
+                  <Button disabled={sending} className="h-11 rounded-[8px]">{sending ? "Placing…" : "Place order"}</Button>
                 </div>
               </form>
             ) : (
@@ -126,22 +131,22 @@ export function StoreLayout({ cart, children }: { cart: ReturnType<typeof useCar
                   {cart.items.length === 0 && <p className="text-muted-foreground">Your cart is empty.</p>}
                   {cart.items.map((i) => (
                     <div key={i.id} className="flex items-center gap-3">
-                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">{i.image_url && <img src={i.image_url} alt="" className="h-full w-full object-cover" />}</div>
-                      <div className="flex-1"><p className="text-sm font-medium">{i.name}</p><p className="text-xs text-muted-foreground">{formatPKR(i.price)}</p></div>
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => cart.setQty(i.id, i.qty - 1)} className="rounded-full border p-1" aria-label="Less"><Minus className="h-3 w-3" /></button>
+                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-[8px] bg-muted">{i.image_url && <img src={i.image_url} alt={i.name} className="h-full w-full object-cover" />}</div>
+                      <div className="min-w-0 flex-1"><p className="line-clamp-2 text-sm font-medium">{i.name}</p><p className="mt-1 text-xs text-muted-foreground">{formatPKR(i.price)}</p></div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <Button variant="outline" size="icon" onClick={() => cart.setQty(i.id, i.qty - 1)} className="h-10 w-10 rounded-[8px]" aria-label={`Decrease ${i.name} quantity`}><Minus className="h-3 w-3" /></Button>
                         <span className="w-5 text-center text-sm">{i.qty}</span>
-                        <button onClick={() => cart.setQty(i.id, i.qty + 1)} className="rounded-full border p-1" aria-label="More"><Plus className="h-3 w-3" /></button>
+                        <Button variant="outline" size="icon" onClick={() => cart.setQty(i.id, i.qty + 1)} className="h-10 w-10 rounded-[8px]" aria-label={`Increase ${i.name} quantity`}><Plus className="h-3 w-3" /></Button>
                       </div>
                     </div>
                   ))}
                 </div>
                 <div className="border-t p-4">
-                  <div className="mb-3 flex justify-between font-semibold"><span>Total</span><span>{formatPKR(cartTotal(cart.items))}</span></div>
-                  <button disabled={!cart.items.length} onClick={() => setStep("checkout")} className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-40">Cash on delivery</button>
-                  <button disabled={!cart.items.length || paying} onClick={payByCard} className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border-2 border-primary py-3 font-semibold text-primary disabled:opacity-40">
+                  <div className="mb-3 flex items-center justify-between border-b pb-3 font-semibold"><span>Total</span><span>{formatPKR(cartTotal(cart.items))}</span></div>
+                  <Button disabled={!cart.items.length} onClick={() => setStep("checkout")} className="h-12 w-full rounded-[8px]">Cash on delivery</Button>
+                  <Button variant="outline" disabled={!cart.items.length || paying} onClick={payByCard} className="mt-2 h-12 w-full rounded-[8px] border-primary text-primary">
                     <CreditCard className="h-4 w-4" />{paying ? "Opening secure payment…" : "Pay by credit / debit card"}
-                  </button>
+                  </Button>
                 </div>
               </>
             )}

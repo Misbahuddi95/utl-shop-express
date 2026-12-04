@@ -73,18 +73,18 @@ function ProductPage() {
   const [origin, setOrigin] = useState("50% 50%");
   return (
     <StoreLayout cart={cart}>
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <nav aria-label="Breadcrumb" className="mb-2 text-xs text-muted-foreground">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+        <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <Link to="/" className="hover:underline">Home</Link>
           {product.category_name && <> / <span>{product.category_name}</span></>} / <span className="text-foreground">{product.name}</span>
         </nav>
-        <Button asChild variant="link" className="mb-6 px-0"><Link to="/"><ArrowLeft />Back to store</Link></Button>
-        <div className="grid gap-6 md:grid-cols-2">
+        <Button asChild variant="link" className="mb-5 min-h-10 px-0"><Link to="/"><ArrowLeft />Back to store</Link></Button>
+        <div className="grid items-start gap-5 md:grid-cols-2 md:gap-10">
           <Button
             variant="ghost"
             aria-label={zoom ? `Zoom out ${product.name}` : `Zoom ${product.name}`}
             aria-pressed={zoom}
-            className={`relative aspect-square h-auto w-full overflow-hidden rounded-2xl bg-muted p-0 hover:bg-muted ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+            className={`relative aspect-square h-auto w-full overflow-hidden rounded-[8px] border bg-muted p-0 hover:bg-muted ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
             onClick={() => setZoom((value) => !value)}
             onMouseMove={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
@@ -93,15 +93,17 @@ function ProductPage() {
           >
             {product.image_url && <img src={product.image_url} alt={product.name} width={700} height={700} loading="eager" style={{ transformOrigin: origin }} className={`h-full w-full object-cover transition-transform duration-300 motion-reduce:transition-none ${zoom ? "scale-[2.5]" : ""}`} />}
           </Button>
-          <div className="min-w-0 py-2">
+          <div className="min-w-0 py-1 sm:py-2">
             <p className="text-sm text-muted-foreground">{product.category_name ?? "Uncategorized"}</p>
-            <h1 className="mt-2 break-words text-3xl font-semibold">{product.name}</h1>
-            <p className="mt-3 text-xl font-bold text-primary">{formatPKR(product.price)}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{product.in_stock ? "In stock" : "Sold out"}</p>
-            {product.description && <p className="mt-6 whitespace-pre-line text-sm text-muted-foreground">{product.description}</p>}
+            <h1 className="mt-2 break-words text-2xl font-semibold leading-tight sm:text-3xl">{product.name}</h1>
+            <p className="mt-4 text-2xl font-bold text-primary">{formatPKR(product.price)}</p>
+            <p className={`mt-3 inline-flex rounded-[6px] px-2.5 py-1 text-xs font-semibold ${product.in_stock ? "bg-secondary text-secondary-foreground" : "bg-muted text-muted-foreground"}`}>
+              {product.in_stock ? "In stock" : "Sold out"}
+            </p>
+            {product.description && <p className="mt-5 whitespace-pre-line text-sm leading-7 text-muted-foreground">{product.description}</p>}
             <Button
               disabled={!product.in_stock}
-              className="mt-6 h-auto w-full rounded-full py-3 font-semibold md:max-w-sm"
+              className="mt-6 h-12 w-full rounded-[8px] font-semibold md:max-w-sm"
               onClick={() => {
                 cart.add({ id: product.id, name: product.name, price: product.price, image_url: product.image_url });
                 toast.success("Added to cart");

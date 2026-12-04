@@ -2,11 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowDownRight } from "lucide-react";
+import { ArrowDownRight, Search, ShoppingBag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPKR, useCart, useStoreLogo } from "@/lib/store";
 import { StoreLayout } from "@/components/store/store-layout";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { getShareImage } from "@/lib/products.functions";
 import heroVideo from "@/assets/utl-store-hero.mp4.asset.json";
 import bannerImg from "@/assets/utl-banner.jpg";
@@ -54,6 +55,7 @@ function Store() {
   const cart = useCart();
   const logo = useStoreLogo();
   const [cat, setCat] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const { data: cats = [] } = useQuery({
     queryKey: ["categories"],
@@ -63,7 +65,20 @@ function Store() {
     queryKey: ["products"],
     queryFn: async () => (await supabase.from("products").select("*").order("created_at", { ascending: false })).data ?? [],
   });
-  const shown = cat ? products.filter((p) => p.category_id === cat) : products;
+  const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
+  const shown = products.filter((p) => {
+    const matchesCategory = !cat || p.category_id === cat;
+    const matchesSearch = !normalizedSearch || `${p.name} ${p.description ?? ""}`.toLocaleLowerCase().includes(normalizedSearch);
+    return matchesCategory && matchesSearch;
+  });
+  const categoryItems = [
+    { id: null, name: "All", image: null as string | null },
+    ...cats.map((category) => ({
+      id: category.id,
+      name: category.name,
+      image: products.find((p) => p.category_id === category.id && p.image_url)?.image_url ?? null,
+    })),
+  ];
 
   return (
     <StoreLayout cart={cart}>
@@ -106,42 +121,61 @@ function Store() {
       </div>
 
       <main id="products" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-7 sm:py-8">
-        <div className="mb-4 flex items-end justify-between gap-3 sm:mb-5">
-          <div>
+        <div className="mb-4 grid gap-3 sm:mb-5 sm:grid-cols-[minmax(0,1fr)_minmax(240px,360px)] sm:items-end">
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">UTL collection</p>
             <h2 className="mt-1 font-display text-2xl font-semibold sm:text-3xl">Shop the collection</h2>
           </div>
-          <p className="pb-1 text-right text-xs text-muted-foreground sm:text-sm">
-            {isLoading ? "Loading products…" : `${shown.length} ${shown.length === 1 ? "item" : "items"}`}
-          </p>
+          <div className="relative min-w-0">
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} aria-label="Search products" placeholder="Search products" className="h-11 rounded-[8px] bg-card pl-10" />
+          </div>
         </div>
 
-        <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1">
-          {[{ id: null, name: "All" }, ...cats].map((c) => (
-            <Button key={c.id ?? "all"} onClick={() => setCat(c.id)}
-              variant={cat === c.id ? "default" : "outline"} size="sm" className="shrink-0">
-              {c.name}
+        <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+          {categoryItems.map((item) => (
+            <Button key={item.id ?? "all"} onClick={() => setCat(item.id)}
+              variant={cat === item.id ? "default" : "outline"} aria-pressed={cat === item.id}
+              className="h-auto min-h-14 min-w-0 justify-start gap-2 rounded-[8px] px-2 py-2 text-left sm:gap-3 sm:px-3">
+              {item.image ? (
+                <img src={item.image} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-[6px] object-cover" />
+              ) : (
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[6px] bg-secondary text-secondary-foreground">
+                  <ShoppingBag aria-hidden="true" className="h-4 w-4" />
+                </span>
+              )}
+              <span className="min-w-0 truncate">{item.name}</span>
             </Button>
           ))}
         </div>
 
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <h3 className="font-display text-xl font-semibold sm:text-2xl">All products</h3>
+          <p className="shrink-0 pb-0.5 text-right text-xs text-muted-foreground sm:text-sm">
+            {isLoading ? "Loading…" : `${shown.length} ${shown.length === 1 ? "item" : "items"}`}
+          </p>
+        </div>
+
         {isLoading ? <p className="text-muted-foreground">Loading…</p> : shown.length === 0 ? (
-          <p className="rounded-[8px] border border-dashed p-10 text-center text-muted-foreground">No products yet.</p>
+          <p className="rounded-[8px] border border-dashed p-10 text-center text-muted-foreground">
+            {searchTerm.trim() ? "No products match that search." : "No products yet."}
+          </p>
         ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {shown.map((p, idx) => (
-              <article key={p.id} className="flex flex-col overflow-hidden rounded-[8px] border bg-card">
-                <Link to="/product/$id" params={{ id: p.id }} className="aspect-square overflow-hidden bg-muted" aria-label={`View ${p.name}`}>
-                  {p.image_url && <img src={p.image_url} alt={p.name} width={400} height={400} className="h-full w-full object-cover transition-transform duration-300 hover:scale-110" loading={idx < 4 ? "eager" : "lazy"} />}
+              <article key={p.id} className="group flex min-w-0 flex-col overflow-hidden rounded-[8px] border bg-card transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none">
+                <Link to="/product/$id" params={{ id: p.id }} className="relative aspect-square overflow-hidden bg-muted" aria-label={`View ${p.name}`}>
+                  {p.image_url && <img src={p.image_url} alt={p.name} width={400} height={400} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" loading={idx < 4 ? "eager" : "lazy"} />}
+                  {!p.in_stock && <span className="absolute right-2 top-2 rounded-[6px] bg-background/90 px-2 py-1 text-[10px] font-semibold text-foreground">Sold out</span>}
                 </Link>
-                <div className="flex flex-1 flex-col p-3">
-                  <h3 className="font-sans text-sm font-semibold"><Link to="/product/$id" params={{ id: p.id }}>{p.name}</Link></h3>
-                  {p.description && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{p.description}</p>}
-                  <div className="mt-auto flex items-center justify-between pt-3">
-                    <span className="font-bold text-primary">{formatPKR(Number(p.price))}</span>
+                <div className="flex flex-1 flex-col p-2.5 sm:p-3">
+                  <h3 className="min-h-10 font-sans text-sm font-semibold leading-5"><Link to="/product/$id" params={{ id: p.id }} className="line-clamp-2 hover:underline">{p.name}</Link></h3>
+                  {p.description && <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-4 text-muted-foreground">{p.description}</p>}
+                  <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+                    <span className="min-w-0 truncate font-bold text-primary">{formatPKR(Number(p.price))}</span>
                     <Button disabled={!p.in_stock} size="sm"
                       onClick={() => { cart.add({ id: p.id, name: p.name, price: Number(p.price), image_url: p.image_url }); toast.success("Added to cart"); }}
-                      className="px-3">
+                      className="h-10 min-w-16 shrink-0 px-3">
                       {p.in_stock ? "Add" : "Sold out"}
                     </Button>
                   </div>
