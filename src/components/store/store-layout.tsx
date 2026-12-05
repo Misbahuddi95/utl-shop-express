@@ -70,7 +70,7 @@ export function StoreLayout({ cart, children }: { cart: ReturnType<typeof useCar
             )}
             <span className="truncate font-display text-xl font-semibold sm:text-2xl">UTL Store</span>
           </Link>
-          <Button onClick={() => { setOpen(true); setStep("cart"); }} className="relative h-11 w-11 rounded-[8px] p-0" aria-label={`Cart${count > 0 ? `, ${count} items` : ""}`}>
+          <Button onClick={() => { toast.dismiss(); setOpen(true); setStep("cart"); }} className="relative h-11 w-11 rounded-[8px] p-0" aria-label={`Cart${count > 0 ? `, ${count} items` : ""}`}>
             <ShoppingBag className="h-5 w-5" />
             {count > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-accent-foreground">{count}</span>}
           </Button>
