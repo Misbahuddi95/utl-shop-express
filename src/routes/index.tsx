@@ -56,6 +56,7 @@ function Store() {
   const logo = useStoreLogo();
   const [cat, setCat] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [catalogView, setCatalogView] = useState<"all" | "new">("all");
 
   const { data: cats = [] } = useQuery({
     queryKey: ["categories"],
@@ -71,6 +72,7 @@ function Store() {
     const matchesSearch = !normalizedSearch || `${p.name} ${p.description ?? ""}`.toLocaleLowerCase().includes(normalizedSearch);
     return matchesCategory && matchesSearch;
   });
+  const visibleProducts = catalogView === "new" ? shown.slice(0, 8) : shown;
   const categoryItems = [
     { id: null, name: "All", image: null as string | null },
     ...cats.map((category) => ({
@@ -108,7 +110,7 @@ function Store() {
         <div className="relative overflow-hidden rounded-[8px] bg-primary text-primary-foreground">
           <img src={bannerImg} alt="UTL kids fashion, dupatta and essentials" width={1600} height={640} loading="lazy" className="block h-auto w-full" />
           <div className="absolute inset-y-0 left-0 flex w-[62%] flex-col justify-end gap-1 p-3 pb-3 sm:p-4 sm:pb-4 md:w-1/2 md:gap-2 md:p-10">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent sm:text-xs md:text-sm">New Collection</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent sm:text-xs md:text-sm">Featured collection</p>
             <p className="max-w-[14ch] text-base font-semibold leading-tight sm:text-2xl md:text-4xl">Kids Fashion & Dupatta</p>
             <p className="hidden text-sm text-primary-foreground/80 md:block">Fresh finds · Delivery across Pakistan</p>
           </div>
@@ -149,11 +151,17 @@ function Store() {
           ))}
         </div>
 
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <h3 className="font-display text-xl font-semibold sm:text-2xl">All products</h3>
-          <p className="shrink-0 pb-0.5 text-right text-xs text-muted-foreground sm:text-sm">
-            {isLoading ? "Loading…" : `${shown.length} ${shown.length === 1 ? "item" : "items"}`}
-          </p>
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="font-display text-xl font-semibold sm:text-2xl">{catalogView === "new" ? "New arrivals" : "All products"}</h3>
+            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+              {isLoading ? "Loading…" : `${visibleProducts.length} ${visibleProducts.length === 1 ? "item" : "items"}`}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1" role="group" aria-label="Product view">
+            <Button onClick={() => setCatalogView("new")} variant={catalogView === "new" ? "default" : "outline"} size="sm" aria-pressed={catalogView === "new"} className="rounded-[8px]">New arrivals</Button>
+            <Button onClick={() => setCatalogView("all")} variant={catalogView === "all" ? "default" : "outline"} size="sm" aria-pressed={catalogView === "all"} className="rounded-[8px]">All</Button>
+          </div>
         </div>
 
         {isLoading ? <p className="text-muted-foreground">Loading…</p> : shown.length === 0 ? (
@@ -162,7 +170,7 @@ function Store() {
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-            {shown.map((p, idx) => (
+            {visibleProducts.map((p, idx) => (
               <article key={p.id} className="group flex min-w-0 flex-col overflow-hidden rounded-[8px] border bg-card transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none">
                 <Link to="/product/$id" params={{ id: p.id }} className="relative aspect-square overflow-hidden bg-muted" aria-label={`View ${p.name}`}>
                   {p.image_url && <img src={p.image_url} alt={p.name} width={400} height={400} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" loading={idx < 4 ? "eager" : "lazy"} />}
