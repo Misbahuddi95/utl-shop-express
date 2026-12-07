@@ -11,10 +11,11 @@
 - [x] Orders CSV export, realtime order updates in admin
 - [x] Checkout email field; order-complete status flow in admin
 - [x] Homepage hero video (generated scenes) added to the storefront and verified playing
+- [x] Premium storefront UI/UX refresh: homepage search and category cards, product views, product detail, shared header/footer and cart/checkout presentation; existing data and admin left unchanged.
+- [x] Product SEO pages: server-rendered details, crawlable homepage links, product metadata/structured data, dynamic public product sitemap, and cart/checkout verification.
 
 ## Open
-- [ ] Premium storefront UI/UX refresh across homepage, product cards, cart/checkout presentation, mobile layout and footer; preserve products, database, admin and current checkout behavior.
-- [ ] Product SEO pages: server-rendered details, crawlable homepage links, product metadata/structured data, dynamic public product sitemap, and cart/checkout verification; do not change admin, portal, or database security.
+- [ ] Add customer WhatsApp ordering link — blocked: waiting for the store number requested from the owner.
 - [ ] Company dashboard: own products, own order items and approval status, with ownership checks and signed-in verification.
 - [x] Company portal forgot-password and public secure reset page; tests passed, reset request accepted, invalid links blocked.
 - [ ] Complete company password recovery through the recipient's inbox link — blocked: recipient must open the email; delivery and password-change completion not verified.
